@@ -1,0 +1,42 @@
+import {Terminal} from '@es-js/terminal';
+import {obtenerJson} from 'https://desarrollo-aplicaciones.vercel.app/2024/code/obtener-json.js';
+import {validarSecreto} from 'https://desarrollo-aplicaciones.vercel.app/2024/code/validar-secreto.js';
+
+async function inicio() {
+    Terminal.escribir('Hola! Ingresa la palabra secreta:');
+    
+    var secreto = await Terminal.leer();
+    
+    Terminal.escribir('Ahora ingresa tu DNI:');
+    var dni =  await Terminal.leer();
+    
+    if (await validarSecreto(dni, secreto)) {
+        await mostrarCotizacion();
+    } else {
+        Terminal.escribir('Palabra secreta inválida');
+    }
+    
+    Terminal.escribir('Presiona ENTER para volver a ingresar');
+    
+    await Terminal.leerEnter();
+    
+    Terminal.limpiar();
+    
+    inicio();
+}
+
+async function mostrarCotizacion() {
+Terminal.escribir('Obteniendo cotizacion del dolar blue...\n');
+
+let datos = await
+obtenerJson('https://api.bluelytics.com.ar/v2/latest');
+
+let blue = datos.blue;
+let ofocial = datos.oficial;
+
+Terminal.escribir("\n cotizacion del DOLAR BLUE en Argentina:\n");
+Terminal.escribir('Compra: $' + blue.value_buy + '\n');
+Terminal.escribir('Venta: $' + blue.value_sell + '\n');
+}
+
+inicio();
